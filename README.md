@@ -44,8 +44,8 @@ Includes a built-in Web UI for switching between different VPN configurations on
 
 ### 1. Clone the repository
 ```bash
-git clone <YOUR_REPOSITORY_URL>
-cd <project_folder>
+git clone https://github.com/flipsyde59/dockerTelegramUnreached
+cd dockerTelegramUnreached
 ```
 
 ### 2. Add VPN configurations (`configs/`)
