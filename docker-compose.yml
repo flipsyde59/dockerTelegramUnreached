@@ -1,0 +1,34 @@
+services:
+  vpn:
+    build:
+      context: .
+      dockerfile: Dockerfile.vpn
+    container_name: amnezia-vpn
+    privileged: true
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      - VPN_CONFIG=${VPN_CONFIG}
+    volumes:
+      - ./configs:/configs:ro
+    ports:
+      - "3000:3000"
+      - "8080:8080"
+    restart: unless-stopped
+
+  telegram:
+    image: lscr.io/linuxserver/telegram:latest
+    container_name: telegram-client
+    network_mode: "service:vpn"
+    depends_on:
+      - vpn
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Yekaterinburg
+    volumes:
+      - ./telegram_data:/config
+    shm_size: "1gb"
+    restart: unless-stopped

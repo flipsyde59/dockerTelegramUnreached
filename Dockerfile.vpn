@@ -1,0 +1,31 @@
+FROM alpine:3.21
+
+# Устанавливаем зависимости для сборки и работы сети
+RUN apk add --no-cache \
+    go git make gcc musl-dev linux-headers \
+    bash python3 iproute2 iptables iptables-legacy openresolv wireguard-tools-wg-quick && \
+    ln -sf /sbin/iptables-legacy /usr/sbin/iptables && \
+    ln -sf /sbin/iptables-legacy-restore /usr/sbin/iptables-restore && \
+    ln -sf /sbin/iptables-legacy-save /usr/sbin/iptables-save
+
+
+# Собираем userspace-реализацию amneziawg-go
+RUN git clone https://github.com/amnezia-vpn/amneziawg-go.git /tmp/awg-go && \
+    cd /tmp/awg-go && \
+    GOTOOLCHAIN=auto make && \
+    cp amneziawg-go /usr/local/bin/ && \
+    rm -rf /tmp/awg-go
+
+# Собираем amneziawg-tools (утилиты awg и awg-quick)
+RUN git clone https://github.com/amnezia-vpn/amneziawg-tools /tmp/awg-tools && \
+    cd /tmp/awg-tools/src && \
+    make && \
+    make install && \
+    rm -rf /tmp/awg-tools
+
+# Скрипт запуска туннеля
+COPY webui.py /webui.py
+COPY entrypoint.sh /entrypoint.sh
+RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
+
+ENTRYPOINT ["/entrypoint.sh"]

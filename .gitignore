@@ -1,0 +1,5 @@
+.env
+configs/
+telegram_data/
+*.conf
+__pycache__/
